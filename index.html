@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a1d">
+<title>Nossa retrospectiva 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fundo:#0f2a1d; --painel:#173a28; --marfim:#f3ecdc; --suave:#cfc7b0; --ouro:#c9a45c;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Karla",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--fundo);color:var(--marfim);font-family:var(--sans);font-size:17px;line-height:1.65;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+section{padding:72px 24px;max-width:560px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1}
+h1{font-size:clamp(46px,14vw,72px)}
+h2{font-size:38px;margin-bottom:28px}
+h3{font-size:30px;margin-bottom:12px;color:var(--ouro)}
+p{color:var(--suave)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+
+/* capa */
+#capa{min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:20px}
+#capa p{font-size:18px}
+#capa em{font-family:var(--serif);font-size:26px;color:var(--ouro);font-style:italic}
+button.abrir{margin:16px auto 0;background:var(--ouro);color:var(--fundo);border:0;border-radius:2px;
+  font:500 17px var(--sans);padding:15px 30px;cursor:pointer}
+#conteudo[hidden]{display:none}
+
+/* contador */
+#contador{text-align:center;background:var(--painel);max-width:none}
+#contador>*{max-width:512px;margin-left:auto;margin-right:auto}
+.total{font-family:var(--serif);font-size:clamp(48px,15vw,76px);color:var(--ouro);line-height:1;font-variant-numeric:tabular-nums;margin:18px auto 6px}
+.partes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;margin-top:36px}
+.partes b{display:block;font:500 40px var(--serif);font-variant-numeric:tabular-nums;color:var(--marfim)}
+.partes span{font-size:15px;color:var(--suave)}
+
+/* meses */
+.mes{margin-bottom:64px}
+.mes:last-child{margin-bottom:0}
+.midia{margin:0 0 18px}
+.midia img,.midia video{display:block;width:100%;border:1px solid rgba(201,164,92,.5);border-radius:3px;background:#0a1d13;aspect-ratio:4/5;object-fit:cover}
+.midia figcaption{font-size:14px;color:var(--suave);margin-top:8px;font-style:italic}
+.vazio{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+  border:1px dashed rgba(201,164,92,.6);border-radius:3px;color:var(--suave);font-size:15px;word-break:break-all}
+.videos .midia img,.videos .midia video{aspect-ratio:16/10;object-fit:contain}
+.videos .vazio{aspect-ratio:16/10}
+
+/* dedicatórias */
+.carta{border-left:2px solid var(--ouro);padding:4px 0 4px 20px;margin-bottom:40px}
+.carta p{white-space:pre-line;font-size:18px;color:var(--marfim)}
+.carta small{display:block;margin-top:12px;color:var(--suave)}
+
+#fim{text-align:center;padding-bottom:110px}
+#fim p{font:italic 500 28px/1.3 var(--serif);color:var(--marfim)}
+</style>
+</head>
+<body>
+
+<section id="capa">
+  <p>Para o Jonas, com amor</p>
+  <h1>Nossa retrospectiva 2026</h1>
+  <em>Eyshila &amp; Jonas</em>
+  <button class="abrir" id="abrir">Abrir</button>
+</section>
+
+<main id="conteudo" hidden>
+
+  <section id="contador" aria-labelledby="t-cont">
+    <h2 id="t-cont">Tempo juntos</h2>
+    <p>Desde 20 de novembro de 2024, cada segundo:</p>
+    <div class="total" id="total" aria-live="off">0</div>
+    <p>segundos de nós dois</p>
+    <div class="partes">
+      <div><b id="p-anos">0</b><span>anos</span></div>
+      <div><b id="p-meses">0</b><span>meses</span></div>
+      <div><b id="p-dias">0</b><span>dias</span></div>
+      <div><b id="p-horas">0</b><span>horas</span></div>
+      <div><b id="p-min">0</b><span>minutos</span></div>
+      <div><b id="p-seg">0</b><span>segundos</span></div>
+    </div>
+  </section>
+
+  <section id="meses" aria-labelledby="t-meses">
+    <h2 id="t-meses">Mês a mês</h2>
+    <div id="lista-meses"></div>
+  </section>
+
+  <section id="videos" class="videos" aria-labelledby="t-videos">
+    <h2 id="t-videos">Em movimento</h2>
+    <div id="lista-videos"></div>
+  </section>
+
+  <section id="dedicatorias" aria-labelledby="t-ded">
+    <h2 id="t-ded">Dedicatórias</h2>
+    <div id="lista-ded"></div>
+  </section>
+
+  <section id="fim">
+    <p id="frase-final"></p>
+  </section>
+
+</main>
+
+<script>
+/* =====================================================
+   EDITE AQUI: textos, fotos e vídeos do site
+   - Coloque as fotos em  assets/fotos/  e os vídeos em  assets/videos/
+   - Use exatamente os nomes de arquivo abaixo (ou troque os nomes aqui)
+   - Enquanto o arquivo não existir, aparece uma caixa tracejada
+   ===================================================== */
+const SITE = {
+  inicio: "2024-11-20T00:00:00-03:00",
+
+  meses: [
+    ["Janeiro",   "Escreva aqui o que foi janeiro para vocês.",   "assets/fotos/janeiro.jpg"],
+    ["Fevereiro", "Escreva aqui o que foi fevereiro para vocês.", "assets/fotos/fevereiro.jpg"],
+    ["Março",     "Escreva aqui o que foi março para vocês.",     "assets/fotos/marco.jpg"],
+    ["Abril",     "Escreva aqui o que foi abril para vocês.",     "assets/fotos/abril.jpg"],
+    ["Maio",      "Escreva aqui o que foi maio para vocês.",      "assets/fotos/maio.jpg"],
+    ["Junho",     "Escreva aqui o que foi junho para vocês.",     "assets/fotos/junho.jpg"],
+    ["Julho",     "Escreva aqui o que foi julho para vocês.",     "assets/fotos/julho.jpg"],
+    ["Agosto",    "Escreva aqui o que foi agosto para vocês.",    "assets/fotos/agosto.jpg"],
+    ["Setembro",  "Escreva aqui o que foi setembro para vocês.",  "assets/fotos/setembro.jpg"],
+    ["Outubro",   "Escreva aqui o que foi outubro para vocês.",   "assets/fotos/outubro.jpg"],
+    ["Novembro",  "Escreva aqui o que foi novembro para vocês.",  "assets/fotos/novembro.jpg"],
+    ["Dezembro",  "Escreva aqui o que foi dezembro para vocês.",  "assets/fotos/dezembro.jpg"]
+  ],
+
+  /* [legenda, arquivo] */
+  videos: [
+    ["Um momento que a gente nunca esquece", "assets/videos/video-1.mp4"],
+    ["Outro momento nosso",                  "assets/videos/video-2.mp4"]
+  ],
+
+  /* [título, texto, assinatura] */
+  dedicatorias: [
+    ["Para você", "Escreva aqui sua dedicatória.\nPode ter várias linhas.", "Eyshila"],
+    ["O que eu mais amei esse ano", "Escreva aqui.", "Eyshila"],
+    ["Para o próximo ano", "Escreva aqui.", "Eyshila"]
+  ],
+
+  fraseFinal: "Que venham mais segundos ao seu lado."
+};
+
+/* ===================== código ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function midia(tipo, src, legenda){
+  const f = document.createElement("figure");
+  f.className = "midia";
+  const aviso = () => {
+    const v = document.createElement("div");
+    v.className = "vazio";
+    v.textContent = "Coloque aqui: " + src;
+    f.firstChild.replaceWith(v);
+  };
+  const el = document.createElement(tipo === "video" ? "video" : "img");
+  if (tipo === "video"){
+    el.controls = true; el.playsInline = true; el.preload = "metadata";
+    el.addEventListener("error", aviso);
+    el.src = src;
+  } else {
+    el.alt = legenda || "";
+    el.loading = "lazy";
+    el.addEventListener("error", aviso);
+    el.src = src;
+  }
+  f.appendChild(el);
+  if (legenda){ const c = document.createElement("figcaption"); c.textContent = legenda; f.appendChild(c); }
+  return f;
+}
+
+SITE.meses.forEach(([nome, texto, foto]) => {
+  const d = document.createElement("article");
+  d.className = "mes";
+  d.innerHTML = "<h3>" + esc(nome) + "</h3>";
+  d.appendChild(midia("foto", foto, nome));
+  const p = document.createElement("p"); p.textContent = texto; d.appendChild(p);
+  $("lista-meses").appendChild(d);
+});
+
+SITE.videos.forEach(([legenda, arq]) => $("lista-videos").appendChild(midia("video", arq, legenda)));
+
+SITE.dedicatorias.forEach(([t, txt, ass]) => {
+  const d = document.createElement("article");
+  d.className = "carta";
+  d.innerHTML = "<h3>" + esc(t) + "</h3><p></p><small>" + esc(ass) + "</small>";
+  d.querySelector("p").textContent = txt;
+  $("lista-ded").appendChild(d);
+});
+
+$("frase-final").textContent = SITE.fraseFinal;
+
+/* contador */
+const inicio = new Date(SITE.inicio);
+function somaMeses(d, n){
+  const r = new Date(d), dia = r.getDate();
+  r.setDate(1); r.setMonth(r.getMonth() + n);
+  r.setDate(Math.min(dia, new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
+  return r;
+}
+function atualizar(){
+  const agora = new Date();
+  const ms = Math.max(0, agora - inicio);
+  $("total").textContent = Math.floor(ms / 1000).toLocaleString("pt-BR");
+  let m = (agora.getFullYear() - inicio.getFullYear()) * 12 + agora.getMonth() - inicio.getMonth();
+  if (somaMeses(inicio, m) > agora) m--;
+  m = Math.max(0, m);
+  const resto = agora - somaMeses(inicio, m);
+  $("p-anos").textContent  = Math.floor(m / 12);
+  $("p-meses").textContent = m % 12;
+  $("p-dias").textContent  = Math.floor(resto / 864e5);
+  $("p-horas").textContent = Math.floor(resto / 36e5) % 24;
+  $("p-min").textContent   = Math.floor(resto / 6e4) % 60;
+  $("p-seg").textContent   = Math.floor(resto / 1e3) % 60;
+}
+atualizar();
+setInterval(atualizar, 1000);
+
+$("abrir").addEventListener("click", () => {
+  $("conteudo").hidden = false;
+  $("contador").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+});
+</script>
+</body>
+</html>
