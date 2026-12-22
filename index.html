@@ -23,15 +23,18 @@ h1{font-size:clamp(46px,14vw,72px)}
 h2{font-size:38px;margin-bottom:28px}
 h3{font-size:30px;margin-bottom:12px;color:var(--ouro)}
 p{color:var(--suave)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+button:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
 
 /* capa */
-#capa{min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:20px}
+#capa{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:20px}
 #capa p{font-size:18px}
 #capa em{font-family:var(--serif);font-size:26px;color:var(--ouro);font-style:italic}
 button.abrir{margin:16px auto 0;background:var(--ouro);color:var(--fundo);border:0;border-radius:2px;
-  font:500 17px var(--sans);padding:15px 30px;cursor:pointer}
-#conteudo[hidden]{display:none}
+  font:500 17px var(--sans);padding:15px 30px;cursor:pointer;touch-action:manipulation}
+
+/* o conteúdo só aparece depois do clique */
+#conteudo{display:none}
+body.aberto #conteudo{display:block}
 
 /* contador */
 #contador{text-align:center;background:var(--painel);max-width:none}
@@ -67,15 +70,15 @@ button.abrir{margin:16px auto 0;background:var(--ouro);color:var(--fundo);border
   <p>Para o Jonas, com amor</p>
   <h1>Nossa retrospectiva 2026</h1>
   <em>Eyshila &amp; Jonas</em>
-  <button class="abrir" id="abrir">Abrir</button>
+  <button class="abrir" id="abrir" type="button">Abrir</button>
 </section>
 
-<main id="conteudo" hidden>
+<main id="conteudo">
 
   <section id="contador" aria-labelledby="t-cont">
     <h2 id="t-cont">Tempo juntos</h2>
     <p>Desde 20 de novembro de 2024, cada segundo vivendo um sonho com você!</p>
-    <div class="total" id="total" aria-live="off">0</div>
+    <div class="total" id="total">0</div>
     <p>segundos de nós dois</p>
     <div class="partes">
       <div><b id="p-anos">0</b><span>anos</span></div>
@@ -111,110 +114,132 @@ button.abrir{margin:16px auto 0;background:var(--ouro);color:var(--fundo);border
 <script>
 /* =====================================================
    EDITE AQUI: textos, fotos e vídeos do site
-   - Coloque as fotos em  assets/fotos/  e os vídeos em  assets/videos/
+   - Fotos em  assets/fotos/  e vídeos em  assets/videos/
    - Use exatamente os nomes de arquivo abaixo (ou troque os nomes aqui)
    - Enquanto o arquivo não existir, aparece uma caixa tracejada
+   - Dentro de um texto, NÃO use aspas retas ("). Use aspas curvas (“ ”)
    ===================================================== */
-const SITE = {
+var SITE = {
   inicio: "2024-11-20T00:00:00-03:00",
 
   meses: [
-    ["Janeiro",   "Mês de expectativas, planos e sonhos para o ano que viria, mal sabia nós tudo que passaríamos durante esse ano.",   "assets/fotos/janeiro.jpg"],
+    ["Janeiro",   "Mês de expectativas, planos e sonhos para o ano que viria, mal sabia nós tudo que passaríamos durante esse ano.", "assets/fotos/janeiro.jpg"],
     ["Fevereiro", "Amor a flor da pele, sentimento cada dia mais intensificado, sendo a menina mais feliz desse mundo ao seu lado (e detalhe, nossa casinha foi comprada!).", "assets/fotos/fevereiro.jpg"],
-    ["Março",     "Enfim, NOIVOS!.",     "assets/fotos/marco.jpg"],
-    ["Abril",     "Sonhando com nossos projetos, recém noivinhos, alianças brilhando, coração cheio de sonhos que ainda iriam se cumprir.",     "assets/fotos/abril.jpg"],
-    ["Maio",      "Aniversário do amor da minha vida! Momentos mágicos e incontáveis risos.",      "assets/fotos/maio.jpg"],
-    ["Junho",     "DIA DOS NAMORADOS! Ganhei um buquê lindo do amor da minha vida, girassóis que refletiram a luz que ele representa em mim.",     "assets/fotos/junho.jpg"],
-    ["Julho",     "Nosso primeiro encontro de casais e ainda levamos brinde por ser o casal mais novo kkkkk.",     "assets/fotos/julho.jpg"],
-    ["Agosto",    "Rotina corrida mas todo final de semana o amor era garantido!",    "assets/fotos/agosto.jpg"],
-    ["Setembro",  "Cada passo da nossa história sendo concretizado.",  "assets/fotos/setembro.jpg"],
-    ["Outubro",   "Paraguay! 3 dias acordando e amanhecendo contigo, não vejo a hora de sermos apenas eu e você.",   "assets/fotos/outubro.jpg"],
-    ["Novembro",  "2 anos de nós! do amor mais puro, sincero e verdadeiro que existe.",  "assets/fotos/novembro.jpg"],
-    ["Dezembro",  "Nossos primeiros eletros, nossos móveis! Nossa vida a dois.",  "assets/fotos/dezembro.jpg"]
+    ["Março",     "Enfim, NOIVOS!", "assets/fotos/marco.jpg"],
+    ["Abril",     "Sonhando com nossos projetos, recém noivinhos, alianças brilhando, coração cheio de sonhos que ainda iriam se cumprir.", "assets/fotos/abril.jpg"],
+    ["Maio",      "Aniversário do amor da minha vida! Momentos mágicos e incontáveis risos.", "assets/fotos/maio.jpg"],
+    ["Junho",     "DIA DOS NAMORADOS! Ganhei um buquê lindo do amor da minha vida, girassóis que refletiram a luz que ele representa em mim.", "assets/fotos/junho.jpg"],
+    ["Julho",     "Nosso primeiro encontro de casais e ainda levamos brinde por ser o casal mais novo kkkkk.", "assets/fotos/julho.jpg"],
+    ["Agosto",    "Rotina corrida mas todo final de semana o amor era garantido!", "assets/fotos/agosto.jpg"],
+    ["Setembro",  "Cada passo da nossa história sendo concretizado.", "assets/fotos/setembro.jpg"],
+    ["Outubro",   "Paraguay! 3 dias acordando e amanhecendo contigo, não vejo a hora de sermos apenas eu e você.", "assets/fotos/outubro.jpg"],
+    ["Novembro",  "2 anos de nós! Do amor mais puro, sincero e verdadeiro que existe.", "assets/fotos/novembro.jpg"],
+    ["Dezembro",  "Nossos primeiros eletros, nossos móveis! Nossa vida a dois.", "assets/fotos/dezembro.jpg"]
   ],
 
   /* [legenda, arquivo] */
   videos: [
     ["Um momento que a gente nunca esquece, nosso pré wedding!", "assets/videos/video-1.mp4"],
-    ["Alguns momentinhos incriveis ao seu lado, ah como eu gostaria de parar no tempo e viver isso todos os dias novamente e novamente.",                  "assets/videos/video-2.mp4"]
+    ["Alguns momentinhos incríveis ao seu lado, ah como eu gostaria de parar no tempo e viver isso todos os dias novamente e novamente.", "assets/videos/video-2.mp4"]
   ],
 
   /* [título, texto, assinatura] */
   dedicatorias: [
-    ["Para você", "Meu amor,\nesse ano nos deparamos com inúmeras situações, momentos de tensão, muitos momentos de alegrias, ansiedades pelo futuro, inseguranças e incertezas do que Deus estava preparando para nós mas uma coisa que nos motiva todos os dias é nosso amor, viver nossa vida a dois como sempre sonhamos.Esse ano iniciamos namorando e estamos finalizando ele como noivos! Foi um imenso passo pra nossa trajetória como casal, me lembro como se fosse ontem, você se ajoelhando e eu completamente sem reação por achar que você estava brincando, sempre brincamos com “quer casar comigo?” “vamos casar amanhã!” e não soube reagir quando realmente ouvi um “Eyshila Fernanda, você quer casar comigo?”, não tinha como ser diferente, foi no lugar onde nos apaixonamos e onde o amor reascendeu em nós! Você realmente pensou em tudo meu amor!Bom, ano de muitas aventuras, muitos aprendizados e acima de tudo, muito amor!Obrigada pelo ano incrível que passou meu amor, todas as nossas loucuras vão ficar eternamente gravadas na memória! rs Eu te amo de todo meu coração meu amor e por toda eternidade!", "Eyshila"],
-    ["O que eu mais amei esse ano", "amor, é extremamente difícil o que eu mais amei mas só de lembrar do nosso pré wedding, das visitas no nosso lar, todos nossos almoços, loucuras! cada segundo que passei contigo.", "Eyshila"],
-    ["Para o próximo ano", "que nosso próximo ano seja repleto das bençãos de Deus, que nosso casamento seja muito próspero, que Deus possa nos surpreender! Que seja um ano de recomeços, novos desafios e muito, muito amor!", "Eyshila"]
+    ["Para você", "Meu amor,\n\nesse ano nos deparamos com inúmeras situações, momentos de tensão, muitos momentos de alegrias, ansiedades pelo futuro, inseguranças e incertezas do que Deus estava preparando para nós, mas uma coisa que nos motiva todos os dias é nosso amor, viver nossa vida a dois como sempre sonhamos.\n\nEsse ano iniciamos namorando e estamos finalizando ele como noivos! Foi um imenso passo pra nossa trajetória como casal. Me lembro como se fosse ontem, você se ajoelhando e eu completamente sem reação por achar que você estava brincando. Sempre brincamos com “quer casar comigo?” e “vamos casar amanhã!” e não soube reagir quando realmente ouvi um “Eyshila Fernanda, você quer casar comigo?”. Não tinha como ser diferente, foi no lugar onde nos apaixonamos e onde o amor reascendeu em nós! Você realmente pensou em tudo, meu amor!\n\nBom, ano de muitas aventuras, muitos aprendizados e acima de tudo, muito amor! Obrigada pelo ano incrível que passou, meu amor, todas as nossas loucuras vão ficar eternamente gravadas na memória! rs\n\nEu te amo de todo meu coração, meu amor, e por toda eternidade!", "Eyshila"],
+    ["O que eu mais amei esse ano", "Amor, é extremamente difícil dizer o que eu mais amei, mas só de lembrar do nosso pré wedding, das visitas no nosso lar, todos nossos almoços, loucuras! Cada segundo que passei contigo.", "Eyshila"],
+    ["Para o próximo ano", "Que nosso próximo ano seja repleto das bênçãos de Deus, que nosso casamento seja muito próspero, que Deus possa nos surpreender! Que seja um ano de recomeços, novos desafios e muito, muito amor!", "Eyshila"]
   ],
 
   fraseFinal: "Que venham mais segundos ao seu lado."
 };
 
 /* ===================== código ===================== */
-const $ = id => document.getElementById(id);
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function $(id){ return document.getElementById(id); }
+
+/* 1) O botão Abrir é ligado primeiro, para funcionar mesmo se algo abaixo falhar */
+$("abrir").addEventListener("click", function(){
+  document.body.classList.add("aberto");
+  var c = $("contador");
+  var reduz = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try { c.scrollIntoView({behavior: reduz ? "auto" : "smooth"}); } catch(e){ c.scrollIntoView(); }
+});
 
 function midia(tipo, src, legenda){
-  const f = document.createElement("figure");
+  var f = document.createElement("figure");
   f.className = "midia";
-  const aviso = () => {
-    const v = document.createElement("div");
+  var el = document.createElement(tipo === "video" ? "video" : "img");
+  el.addEventListener("error", function(){
+    var v = document.createElement("div");
     v.className = "vazio";
     v.textContent = "Coloque aqui: " + src;
-    f.firstChild.replaceWith(v);
-  };
-  const el = document.createElement(tipo === "video" ? "video" : "img");
+    if (el.parentNode) el.parentNode.replaceChild(v, el);
+  });
   if (tipo === "video"){
-    el.controls = true; el.playsInline = true; el.preload = "metadata";
-    el.addEventListener("error", aviso);
-    el.src = src;
+    el.controls = true; el.setAttribute("playsinline", ""); el.preload = "metadata";
   } else {
     el.alt = legenda || "";
-    el.loading = "lazy";
-    el.addEventListener("error", aviso);
-    el.src = src;
   }
+  el.src = src;
   f.appendChild(el);
-  if (legenda){ const c = document.createElement("figcaption"); c.textContent = legenda; f.appendChild(c); }
+  if (legenda){
+    var c = document.createElement("figcaption");
+    c.textContent = legenda;
+    f.appendChild(c);
+  }
   return f;
 }
 
-SITE.meses.forEach(([nome, texto, foto]) => {
-  const d = document.createElement("article");
-  d.className = "mes";
-  d.innerHTML = "<h3>" + esc(nome) + "</h3>";
-  d.appendChild(midia("foto", foto, nome));
-  const p = document.createElement("p"); p.textContent = texto; d.appendChild(p);
-  $("lista-meses").appendChild(d);
+function seguro(nome, fn){
+  try { fn(); } catch(e){ console.error("Erro em " + nome + ":", e); }
+}
+
+seguro("meses", function(){
+  SITE.meses.forEach(function(m){
+    var d = document.createElement("article");
+    d.className = "mes";
+    var h = document.createElement("h3"); h.textContent = m[0]; d.appendChild(h);
+    d.appendChild(midia("foto", m[2], m[0]));
+    var p = document.createElement("p"); p.textContent = m[1]; d.appendChild(p);
+    $("lista-meses").appendChild(d);
+  });
 });
 
-SITE.videos.forEach(([legenda, arq]) => $("lista-videos").appendChild(midia("video", arq, legenda)));
-
-SITE.dedicatorias.forEach(([t, txt, ass]) => {
-  const d = document.createElement("article");
-  d.className = "carta";
-  d.innerHTML = "<h3>" + esc(t) + "</h3><p></p><small>" + esc(ass) + "</small>";
-  d.querySelector("p").textContent = txt;
-  $("lista-ded").appendChild(d);
+seguro("videos", function(){
+  SITE.videos.forEach(function(v){
+    $("lista-videos").appendChild(midia("video", v[1], v[0]));
+  });
 });
 
-$("frase-final").textContent = SITE.fraseFinal;
+seguro("dedicatorias", function(){
+  SITE.dedicatorias.forEach(function(x){
+    var d = document.createElement("article");
+    d.className = "carta";
+    var h = document.createElement("h3"); h.textContent = x[0];
+    var p = document.createElement("p"); p.textContent = x[1];
+    var s = document.createElement("small"); s.textContent = x[2];
+    d.appendChild(h); d.appendChild(p); d.appendChild(s);
+    $("lista-ded").appendChild(d);
+  });
+});
+
+seguro("frase", function(){ $("frase-final").textContent = SITE.fraseFinal; });
 
 /* contador */
-const inicio = new Date(SITE.inicio);
+var inicio = new Date(SITE.inicio);
 function somaMeses(d, n){
-  const r = new Date(d), dia = r.getDate();
+  var r = new Date(d), dia = r.getDate();
   r.setDate(1); r.setMonth(r.getMonth() + n);
   r.setDate(Math.min(dia, new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
   return r;
 }
 function atualizar(){
-  const agora = new Date();
-  const ms = Math.max(0, agora - inicio);
+  var agora = new Date();
+  var ms = Math.max(0, agora - inicio);
   $("total").textContent = Math.floor(ms / 1000).toLocaleString("pt-BR");
-  let m = (agora.getFullYear() - inicio.getFullYear()) * 12 + agora.getMonth() - inicio.getMonth();
+  var m = (agora.getFullYear() - inicio.getFullYear()) * 12 + agora.getMonth() - inicio.getMonth();
   if (somaMeses(inicio, m) > agora) m--;
   m = Math.max(0, m);
-  const resto = agora - somaMeses(inicio, m);
+  var resto = agora - somaMeses(inicio, m);
   $("p-anos").textContent  = Math.floor(m / 12);
   $("p-meses").textContent = m % 12;
   $("p-dias").textContent  = Math.floor(resto / 864e5);
@@ -222,12 +247,10 @@ function atualizar(){
   $("p-min").textContent   = Math.floor(resto / 6e4) % 60;
   $("p-seg").textContent   = Math.floor(resto / 1e3) % 60;
 }
-atualizar();
-setInterval(atualizar, 1000);
-
-$("abrir").addEventListener("click", () => {
-  $("conteudo").hidden = false;
-  $("contador").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+seguro("contador", function(){ atualizar(); setInterval(atualizar, 1000); });
+</script>
+</body>
+</html>  $("contador").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 });
 </script>
 </body>
